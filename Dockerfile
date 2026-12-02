@@ -86,6 +86,8 @@ RUN --mount=type=bind,from=source,source=/src,target=/tmp/nvidia,rw \
 # NVIDIA publishes fabric manager and NSCQ in lockstep with each datacenter driver
 # release (versions.mk only tracks such versions), so pin the exact driver version
 # and fail fast if it is missing. Packages are branch-suffixed below branch 580.
+# From branch 620 on, fabric manager is versioned independently of the driver
+# (nvidia-fabricmanager-direct); only its libnvidia-fmdrv1 shim follows the driver.
 RUN OS_ARCH=${TARGETARCH/amd64/x86_64} && OS_ARCH=${OS_ARCH/arm64/sbsa} && \
     if ! dpkg -s cuda-keyring > /dev/null 2>&1; then \
         rm -f /etc/apt/sources.list.d/cuda*.list && \
@@ -95,13 +97,15 @@ RUN OS_ARCH=${TARGETARCH/amd64/x86_64} && OS_ARCH=${OS_ARCH/arm64/sbsa} && \
     fi && \
     apt-get update && \
     DRIVER_BRANCH=${DRIVER_VERSION%%.*} && \
-    if [ "$DRIVER_BRANCH" -ge 580 ]; then \
-        FM_PKG=nvidia-fabricmanager NSCQ_PKG=libnvidia-nscq ; \
+    if [ "$DRIVER_BRANCH" -ge 620 ]; then \
+        PKGS=(nvidia-fabricmanager-direct "libnvidia-fmdrv1=${DRIVER_VERSION}*" "libnvidia-nscq=${DRIVER_VERSION}*") ; \
+    elif [ "$DRIVER_BRANCH" -ge 580 ]; then \
+        PKGS=("nvidia-fabricmanager=${DRIVER_VERSION}*" "libnvidia-nscq=${DRIVER_VERSION}*") ; \
     else \
-        FM_PKG=nvidia-fabricmanager-${DRIVER_BRANCH} NSCQ_PKG=libnvidia-nscq-${DRIVER_BRANCH} ; \
+        PKGS=("nvidia-fabricmanager-${DRIVER_BRANCH}=${DRIVER_VERSION}*" "libnvidia-nscq-${DRIVER_BRANCH}=${DRIVER_VERSION}*") ; \
     fi && \
-    apt-get install -y --no-install-recommends "${FM_PKG}=${DRIVER_VERSION}*" "${NSCQ_PKG}=${DRIVER_VERSION}*" && \
-    apt-mark hold "${FM_PKG}" "${NSCQ_PKG}" && \
+    apt-get install -y --no-install-recommends "${PKGS[@]}" && \
+    apt-mark hold "${PKGS[@]%%=*}" && \
     rm -rf /var/lib/apt/lists/*
 
 COPY nvidia-driver /usr/local/bin

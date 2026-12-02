@@ -1,10 +1,11 @@
 DOCKER ?= docker
 
-# DRIVER_VERSIONS contains the latest version of each active datacenter branch.
-DRIVER_VERSIONS ?= 580.167.08 595.71.05
+# DRIVER_VERSIONS contains the latest version of each active datacenter branch. See https://docs.nvidia.com/datacenter/tesla/drivers/latest/supported-drivers-and-cuda-toolkit-versions.html
+DRIVER_VERSIONS ?= 580.196.11 595.112.13 620.70.10
+# See https://developer.nvidia.com/cuda-toolkit-archive
 CUDA_VERSION ?= 13.2.1
 # Stable Flatcar releases CI builds precompiled images for, one per kernel version (see RELEASING.md).
-FLATCAR_VERSIONS ?= 4757.2.2 4757.2.3
+FLATCAR_VERSIONS ?= 4757.2.2 4757.2.3 4757.2.4
 
 REGISTRY ?= ghcr.io/flatcar
 IMAGE_NAME ?= $(REGISTRY)/driver
