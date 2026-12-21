@@ -19,8 +19,9 @@ https://kinvolk.io/docs/flatcar-container-linux/latest/installing/cloud/aws-ec2/
 ## Supported Drivers
 
 The following NVIDIA datacenter drivers have been tested with this container on Flatcar (kernel 6.12+):
-1. `580.167.08`
-1. `595.71.05`
+1. `580.196.11`
+2. `595.112.13`
+3. `620.70.10`
 
 Other datacenter driver versions from the [NVIDIA driver downloads](https://www.nvidia.com/en-us/drivers/) are expected to work as
 long as they support the running kernel.
@@ -37,7 +38,7 @@ GPUDirect RDMA (`nvidia-peermem`) is not supported yet; keep the GPU Operator's 
 
 ## Getting Started
 
-Setup the NVIDIA Container Toolkit using the [container-config](https://gitlab.com/nvidia/container-toolkit/container-config) project:
+Set up the NVIDIA Container Toolkit using the [container-config](https://gitlab.com/nvidia/container-toolkit/container-config) project:
 ```bash
 $ docker run --rm --privileged \
      -v "/etc/docker:/etc/docker" \
@@ -83,7 +84,7 @@ The `Dockerfile` has two targets, both built with the Makefile:
 
 - **generic** (`<driver>-flatcar0`): compiles the NVIDIA open kernel modules at runtime against the
   kernel build tree of the running Flatcar host. Works on any Flatcar release, startup takes a few minutes.
-- **precompiled** (`<driver>-<kernel>-flatcar0`, e.g. `595-6.12.113-flatcar-flatcar0`): the modules are built
+- **precompiled** (`<driver>-<kernel>-flatcar0`, e.g. `595-6.12.122-flatcar-flatcar0`): the modules are built
   at image build time inside the
   [Flatcar developer container](https://www.flatcar.org/docs/latest/devguide/kernel-modules/) of that release, i.e.
   with the exact compiler and kernel build tree Flatcar uses. The image contains no compiler or kernel sources and
@@ -91,20 +92,23 @@ The `Dockerfile` has two targets, both built with the Makefile:
   error.
 
 `<driver>` is both the driver branch (e.g. `595`) and the full driver version (e.g. `595.71.05`). `<kernel>` is the
-kernel of the Flatcar release, e.g. `6.12.113-flatcar` for 4757.2.2 and `6.12.114-flatcar` for 4757.2.3 (see `Linux`
+kernel of the Flatcar release, e.g. `6.12.121-flatcar` for 4757.2.5 and `6.12.122-flatcar` for 4757.2.6 (see `Linux`
 in the [release notes](https://www.flatcar.org/releases)). Precompiled images are published for stable releases
 only, as releases of different channels can ship the same kernel version built differently; use the generic image
 on beta and alpha nodes.
+
+> [!WARNING]
+> The make target below may not exist anymore, make sure to specify a version listed in the Makefile `DRIVER_VERSIONS`.
 
 ```bash
 $ git clone https://github.com/flatcar/gpu-driver-container.git \
     && cd gpu-driver-container
 
 # generic image
-$ make build-595.71.05
+$ make build-595.112.13
 
-# precompiled image for Flatcar 4757.2.2
-$ FLATCAR_VERSION=4757.2.2 make build-precompiled-595.71.05
+# precompiled image for Flatcar 4757.2.6
+$ FLATCAR_VERSION=4757.2.6 make build-precompiled-595.112.13
 ```
 
 The precompiled build uses `ghcr.io/flatcar/flatcar-devcontainer:<VERSION_ID>` by default (`DEVCONTAINER_IMAGE`).
@@ -114,24 +118,24 @@ Flatcar publishes the developer container only as a disk image, so it is convert
 locally imported developer container:
 
 ```bash
-$ ./import-devcontainer.sh 4757.2.2
-$ FLATCAR_VERSION=4757.2.2 DEVCONTAINER_IMAGE=flatcar-devcontainer:4757.2.2 PULL= \
-    make build-precompiled-595.71.05
+$ ./import-devcontainer.sh 4757.2.6
+$ FLATCAR_VERSION=4757.2.6 DEVCONTAINER_IMAGE=flatcar-devcontainer:4757.2.6 PULL= \
+    make build-precompiled-595.112.13
 ```
 
 The driver container logs show which path is used:
 
 ```console
 ========== NVIDIA Software Installer ==========
-Starting installation of NVIDIA driver version 595.71.05 for Linux kernel version 6.12.113-flatcar
+Starting installation of NVIDIA driver version 595.112.13 for Linux kernel version 6.12.122-flatcar
 Stopping NVIDIA persistence daemon...
 Unloading NVIDIA driver kernel modules...
 Unmounting NVIDIA driver rootfs...
 Checking NVIDIA driver packages...
-Found precompiled NVIDIA kernel modules for 6.12.113-flatcar
+Found precompiled NVIDIA kernel modules for 6.12.122-flatcar
 Loading kernel module dependencies on the host...
 Installing precompiled NVIDIA driver kernel modules...
-Installing NVIDIA GSP firmware into /lib/firmware/nvidia/595.71.05...
+Installing NVIDIA GSP firmware into /lib/firmware/nvidia/595.112.13...
 Mounting NVIDIA driver rootfs...
 Loading NVIDIA driver kernel modules...
 Starting NVIDIA persistence daemon...
@@ -217,7 +221,7 @@ Notes:
    Expected output:
 
    ```
-   Found precompiled NVIDIA kernel modules for 6.12.113-flatcar
+   Found precompiled NVIDIA kernel modules for 6.12.122-flatcar
    Installing precompiled NVIDIA driver kernel modules...
    ```
 
@@ -275,7 +279,7 @@ kubectl -n gpu-operator delete pods -l app=nvidia-driver-daemonset
 ```
 
 When enabling the NFD rule on an existing installation, the operator keeps the driver
-DaemonSets created for the previous `osTag` (e.g. `nvidia-driver-daemonset-<kernel>-flatcar4757.2.2`).
+DaemonSets created for the previous `osTag` (e.g. `nvidia-driver-daemonset-<kernel>-flatcar4757.2.6`).
 Delete them once the nodes carry `feature.node.kubernetes.io/system-os_release.VERSION_ID=0`.
 
 ## Sample CUDA Workloads
