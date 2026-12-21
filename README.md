@@ -96,6 +96,9 @@ in the [release notes](https://www.flatcar.org/releases)). Precompiled images ar
 only, as releases of different channels can ship the same kernel version built differently; use the generic image
 on beta and alpha nodes.
 
+> [!WARNING]
+> The make target below may not exist anymore, make sure to specify a version listed in the Makefile `DRIVER_VERSIONS`.
+
 ```bash
 $ git clone https://github.com/flatcar/gpu-driver-container.git \
     && cd gpu-driver-container
