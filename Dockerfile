@@ -1,4 +1,4 @@
-ARG CUDA_VERSION=13.2.1
+ARG CUDA_VERSION=13.5.1
 ARG DRIVER_VERSION=595.71.05
 # Only used by the precompiled target, see import-devcontainer.sh.
 ARG FLATCAR_VERSION=4757.2.2
