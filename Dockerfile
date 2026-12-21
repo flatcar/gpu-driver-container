@@ -1,7 +1,7 @@
 ARG CUDA_VERSION=13.5.1
-ARG DRIVER_VERSION=595.71.05
+ARG DRIVER_VERSION=620.70.10
 # Only used by the precompiled target, see import-devcontainer.sh.
-ARG FLATCAR_VERSION=4757.2.2
+ARG FLATCAR_VERSION=4757.2.6
 ARG DEVCONTAINER_IMAGE=ghcr.io/flatcar/flatcar-devcontainer:${FLATCAR_VERSION}
 
 FROM nvidia/cuda:${CUDA_VERSION}-base-ubuntu24.04 AS base
